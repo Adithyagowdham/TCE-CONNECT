@@ -94,26 +94,27 @@ For Gmail, use an App Password (with 2-Step Verification enabled), not your norm
 
 ## 8. Hosting on Vercel and Render
 
-The frontend is a Vercel static site and the API/socket server runs on Render. A MongoDB Atlas database is required; Render cannot connect to MongoDB running on your laptop.
+The frontend is a Vercel static site, the API/socket server runs on Render, and MongoDB Atlas provides the database. For a no-cost setup, use Atlas's M0 free cluster and the free Vercel/Render plans, subject to each provider's current quotas and terms. Render's free filesystem is temporary, so uploaded images can disappear after a restart or redeploy.
 
 ### Deploy the backend to Render
 
-1. Push the project to a GitHub repository.
-2. Create a MongoDB Atlas cluster and database user. Set its network access to allow the Render service's outbound IP addresses; avoid opening the database to all IPs for production.
-3. In Render, create a **Blueprint** from the repository root. Render reads `render.yaml` and builds the backend from `backend/`.
-4. Set the prompted environment variables in the Render dashboard:
+1. In MongoDB Atlas, create an **M0 Free** cluster, a database user with access to the `tce_connect` database, and a database named `tce_connect`.
+2. In the Atlas Network Access settings, allow the outbound IP addresses listed for your Render service. Do not use `0.0.0.0/0` for production.
+3. Copy the Atlas connection string and replace its username/password placeholders. URL-encode special characters in the password.
+4. Push the project to a GitHub repository. In Render, create a **Blueprint** from the repository root. Render reads `render.yaml`, which configures the API on the free plan and builds from `backend/`.
+5. Set the prompted environment variables in the Render dashboard:
    - `MONGODB_URI`: the Atlas connection string, with the database name `tce_connect`.
    - `COLLEGE_VERIFICATION_CODE`: a private code for student verification.
    - `CORS_ORIGINS`: the exact Vercel site origin, such as `https://your-project.vercel.app` (no trailing slash). Add additional comma-separated origins only when needed.
    - `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM`: the mail sender settings. Use a newly generated Gmail App Password if using Gmail.
-5. Wait for the service health check at `/api/health` to pass and copy the Render service URL.
+6. Wait for the service health check at `/api/health` to pass and copy the Render service URL.
 
 Render generates `JWT_SECRET` and `PASSWORD_RESET_SECRET` from the Blueprint. Do not copy local `.env` files or credentials into the repository.
 
 ### Deploy the frontend to Vercel
 
-1. Import the same GitHub repository into Vercel.
-2. Set **Root Directory** to `frontend`. Use `npm run build` as the build command and `dist` as the output directory.
+1. Import the same GitHub repository into Vercel and set **Root Directory** to `frontend`.
+2. Use `npm run build` as the build command and `dist` as the output directory.
 3. Add the environment variable `VITE_API_URL` with the Render service URL, for example `https://tce-connect-api.onrender.com`. Do not append `/api`.
 4. Deploy or redeploy after setting `VITE_API_URL`; Vite embeds this value at build time.
 
