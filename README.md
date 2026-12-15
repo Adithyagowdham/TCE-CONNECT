@@ -9,7 +9,7 @@ Core campus features work on the local network. Email-based password recovery re
 
 ## 1. Prerequisites (Local Installation)
 
-1. **Node.js** (v18+ recommended)
+1. **Node.js** (v20.19+ required for the upgraded build and runtime dependencies)
 2. **MongoDB Community Server** (running locally on `127.0.0.1:27017`)
 3. **MongoDB Compass** (optional, for inspecting `tce_connect` database)
 4. **Ollama** (optional, for local AI in **TCE Buddy** — e.g. `ollama run llama3.2`. A built-in rule-based fallback works automatically if Ollama is not running.)
@@ -65,10 +65,11 @@ For Gmail, use an App Password (with 2-Step Verification enabled), not your norm
 
 ## 5. Default Admin & Verification
 
-- **Admin Login:** `kribhakaran@tce.edu` / `kribha@1230`
+- Local development seeds `admin@tce.edu` with password `TceAdmin@2026` when no `ADMIN_EMAIL` or `ADMIN_PASSWORD` is set. Change these values in `backend/.env` before sharing the app on a network.
+- Hosted deployments must set unique `ADMIN_EMAIL` and `ADMIN_PASSWORD` values in Render. The backend refuses to start in production if either is missing; never use the local defaults for a public deployment.
 - **Student Verification:**
   - Students can register with an `@student.tce.edu` or `@tce.edu` email.
-  - They can verify immediately using the college-issued code (`TCE-2026-VERIFY` in `backend/.env`), OR wait for the Admin to approve them in **Settings → Pending Student Verifications**.
+  - They can verify immediately using the college-issued code (`COLLEGE_VERIFICATION_CODE` in the backend environment), OR wait for the Admin to approve them in **Settings → Pending Student Verifications**.
 
 ---
 
@@ -101,15 +102,16 @@ The frontend is a Vercel static site, the API/socket server runs on Render, and 
 1. In MongoDB Atlas, create an **M0 Free** cluster, a database user with access to the `tce_connect` database, and a database named `tce_connect`.
 2. In the Atlas Network Access settings, allow the outbound IP addresses listed for your Render service. Do not use `0.0.0.0/0` for production.
 3. Copy the Atlas connection string and replace its username/password placeholders. URL-encode special characters in the password.
-4. Push the project to a GitHub repository. In Render, create a **Blueprint** from the repository root. Render reads `render.yaml`, which configures the API on the free plan and builds from `backend/`.
+4. Push the project to a GitHub repository. In Render, create a **Blueprint** from the repository root. Render reads `render.yaml`, which configures the API on the free plan, selects Node.js 24, and builds from `backend/`.
 5. Set the prompted environment variables in the Render dashboard:
    - `MONGODB_URI`: the Atlas connection string, with the database name `tce_connect`.
    - `COLLEGE_VERIFICATION_CODE`: a private code for student verification.
+   - `ADMIN_EMAIL` and `ADMIN_PASSWORD`: a valid `@tce.edu` admin address and a unique, strong password.
    - `CORS_ORIGINS`: the exact Vercel site origin, such as `https://your-project.vercel.app` (no trailing slash). Add additional comma-separated origins only when needed.
    - `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM`: the mail sender settings. Use a newly generated Gmail App Password if using Gmail.
 6. Wait for the service health check at `/api/health` to pass and copy the Render service URL.
 
-Render generates `JWT_SECRET` and `PASSWORD_RESET_SECRET` from the Blueprint. Do not copy local `.env` files or credentials into the repository.
+Render generates `JWT_SECRET` and `PASSWORD_RESET_SECRET` from the Blueprint. Do not copy local `.env` files or credentials into the repository. The repository ignores `.env` variants except the safe `.env.example` templates.
 
 ### Deploy the frontend to Vercel
 

@@ -8,6 +8,8 @@ services:
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
+      - key: NODE_VERSION
+        value: "24"
       - key: NODE_ENV
         value: production
       - key: MONGODB_URI
@@ -17,6 +19,10 @@ services:
       - key: PASSWORD_RESET_SECRET
         generateValue: true
       - key: COLLEGE_VERIFICATION_CODE
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
         sync: false
       - key: CORS_ORIGINS
         sync: false
